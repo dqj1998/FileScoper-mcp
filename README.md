@@ -91,7 +91,7 @@ The FileScoper desktop app must be installed and must have indexed at least one 
 
 | Tool | Arguments | What it does |
 |---|---|---|
-| `search_files` | `query`, `limit?`, `include_deleted?`, `risk_level?` | Searches file names, paths, summaries and indexed content (English and CJK) in the local index. Returns Free-equivalent metadata, risk light and counts. Snippets from files with sensitive data (red/yellow risk or active sensitive hits) are hidden. |
+| `search_files` | `query`, `limit?`, `include_deleted?`, `risk_level?` | Searches file names, paths, summaries and indexed content (English and CJK) in the local index. Returns conservative read-only metadata, risk light and counts (stricter than the desktop Free v2 UI: sensitive hit locations, masked previews and originals stay hidden). Snippets from files with sensitive data (red/yellow risk or active sensitive hits) are hidden. |
 | `get_file_detail` | `file_id` or `path` | Returns one file's metadata, summary, tags, risk light and risk counts. No sensitive hit values, masked previews, offsets, anchors or locations. |
 | `get_file_timeline` | `file_id` or `path` | Returns file history events (created, renamed, modified, deleted) newest first, including tombstones. Event details keep only non-sensitive fields. |
 | `get_privacy_summary` | `root?` | Returns watched roots, active/deleted counts, risk level counts and hit counts by category and rule. Counts only — never sensitive values, previews or file-level hit details. |
@@ -104,7 +104,7 @@ All 4 tools are annotated read-only, make no network requests and never write to
 
 - The FileScoper desktop app creates and maintains `filescoper.db`. This package does not modify the app, its database or your files.
 - v0.1 is read-only: 4 tools only. It does not include redacted export, sensitive hit locations/page/line anchors, masked previews or reveal, audit export, full-document translation, LLM summaries, whitelist/settings changes or index writes.
-- Output is Free-equivalent even if the desktop app is licensed as Pro.
+- Output is a conservative read-only subset even if the desktop app is licensed as Pro: the MCP v0.1 bridge always hides sensitive originals, masked previews, offsets, anchors and locations, while the desktop app's Free v2 plan shows hit locations/masked previews/reveal and allows a limited daily quota.
 - If the database is missing, tools return an install link and next steps with `isError: false`. If the database is locked, busy or damaged, tools return an actionable error without a stack trace.
 - No Chrome, browser, GUI or background service is used; the server speaks stdio only.
 
@@ -118,8 +118,9 @@ All 4 tools are annotated read-only, make no network requests and never write to
 
 ## Free, Pro and regional availability
 
-- **Free:** up to 2 watched folders, up to 1,000 active files, 30-day file history, risk lights and counts, and single-sentence translation.
-- **Pro Lifetime:** $79 one-time purchase. **Pro Annual:** $39, reserved and not on sale.
+- **Free (v2):** up to 2 watched folders, unlimited indexed files (no 1,000-file cap), 30-day file history, risk lights and counts, sensitive hit locations/masked previews/reveal, unlimited single-sentence translation, 2 full-text/batch translation documents per day and 2 redacted copy exports per day.
+- **MCP v0.1:** still conservatively hides sensitive originals, masked previews, offsets, anchors and locations; it does not inherit the desktop Free v2 sensitive-location display.
+- **Pro Lifetime:** $79 one-time purchase: unlimited folders, unlimited history, unlimited translation and redacted exports, plus audit log export. **Pro Annual:** $39, reserved and not on sale.
 - Free and paid editions are offered only outside mainland China (overseas, Hong Kong, Macao and Taiwan). Mainland China does not sell the paid edition and has no RMB price.
 - Prices follow the live page on the official website (https://filescoper.com/).
 - Both editions are local and offline: no upload of file content, paths or summaries, no account, no telemetry; originals stay read-only and redacted export writes copies only. FileScoper avoids absolute guarantee claims.

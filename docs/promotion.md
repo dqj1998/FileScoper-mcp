@@ -43,10 +43,14 @@ Use exactly these in directory descriptions and the README first screen:
 > `get_privacy_summary`. Everything runs offline on your machine with no cloud upload, no account
 > and no telemetry: the server opens `filescoper.db` read-only through Node's built-in SQLite and
 > never returns sensitive-data originals, masked previews, offsets or anchors. The desktop app is
-> required (it builds the index). Output is Free-equivalent: red/yellow files hide snippets and
-> only counts are returned for sensitive data. Free includes up to 2 watched folders, up to 1,000
-> active files, 30-day history, risk lights/counts and single-sentence translation. Pro Lifetime is
-> $79 one-time; Pro Annual $39 is reserved and not on sale. Free and paid editions are offered only
+> required (it builds the index). Output is a conservative read-only subset: red/yellow files hide
+> snippets and only counts are returned for sensitive data — MCP v0.1 still hides sensitive
+> originals, masked previews, offsets, anchors and locations even though the desktop app's Free v2
+> plan shows hit locations/masked previews/reveal. Desktop Free v2 includes up to 2 watched
+> folders, unlimited indexed files (no 1,000-file cap), 30-day history, risk lights/counts,
+> single-sentence translation (unlimited), 2 full-text/batch translation documents per day and
+> 2 redacted copy exports per day. Pro Lifetime ($79 one-time) removes folder/history/quota limits
+> and adds audit log export; Pro Annual $39 is reserved and not on sale. Free and paid editions are offered only
 > outside mainland China (overseas, Hong Kong, Macao and Taiwan); mainland China does not sell the
 > paid edition and has no RMB price. Prices follow the live official website. FileScoper is local
 > and offline, keeps originals read-only, exports redacted copies only, and avoids absolute claims.
