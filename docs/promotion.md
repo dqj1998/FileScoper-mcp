@@ -1,0 +1,73 @@
+# Listing and promotion copy (draft)
+
+Status (2026-12-27): **draft, not published.** This file prepares listing copy for a future
+marketing/release event. Nothing here has been submitted to npm, the Official MCP Registry, Glama,
+PulseMCP, awesome-mcp-servers, mcp.directory or any other directory. Publishing requires explicit
+user/release approval.
+
+## Listing status
+
+- **npm (`@filescoper/mcp`)**: not published (v0.1.0 source only).
+- **Official MCP Registry (`io.github.dqj1998/filescoper-mcp`)**: not submitted (`server.json` prepared).
+- **Glama**: not submitted (`glama.json` prepared).
+- **PulseMCP / mcp.directory / awesome-mcp-servers**: not submitted.
+- **Website `/mcp` page / llms.txt**: not updated (separate marketing event).
+
+## Canonical keywords
+
+Use exactly these in directory descriptions and the README first screen:
+
+- `local file search`
+- `offline`
+- `file memory`
+- `privacy`
+- `sensitive data`
+- `no cloud upload`
+- `PDF`
+- `DOCX`
+
+## Short description / meta description (≤ 160 chars)
+
+> Local, read-only MCP bridge for FileScoper: offline local file search, file memory and privacy counts for sensitive data — no cloud upload.
+
+## Tagline (≤ 160 chars)
+
+> Search local files and file memory from your AI agent — offline, read-only, no cloud upload.
+
+## Long description
+
+> FileScoper MCP is a local, read-only bridge to the FileScoper desktop app's on-device index.
+> Ask your agent to find PDF, DOCX and other indexed files by name, path, summary or content with
+> `search_files`; inspect metadata, tags, risk light and counts with `get_file_detail`; follow
+> renames and deletions with `get_file_timeline`; and review risk totals with
+> `get_privacy_summary`. Everything runs offline on your machine with no cloud upload, no account
+> and no telemetry: the server opens `filescoper.db` read-only through Node's built-in SQLite and
+> never returns sensitive-data originals, masked previews, offsets or anchors. The desktop app is
+> required (it builds the index). Output is Free-equivalent: red/yellow files hide snippets and
+> only counts are returned for sensitive data. Free includes up to 2 watched folders, up to 1,000
+> active files, 30-day history, risk lights/counts and single-sentence translation. Pro Lifetime is
+> $79 one-time; Pro Annual $39 is reserved and not on sale. Free and paid editions are offered only
+> outside mainland China (overseas, Hong Kong, Macao and Taiwan); mainland China does not sell the
+> paid edition and has no RMB price. Prices follow the live official website. FileScoper is local
+> and offline, keeps originals read-only, exports redacted copies only, and avoids absolute claims.
+> v0.1 exposes 4 read-only tools and does not include export, reveal, write or Pro-only features.
+
+## Directory blurbs (draft, do not submit yet)
+
+| Site | Field | Copy |
+|---|---|---|
+| Glama | meta description | Local, read-only MCP bridge for FileScoper: offline local file search, file memory and privacy counts for sensitive data — no cloud upload. |
+| Glama | tagline | Search local files and file memory from your AI agent — offline, read-only, no cloud upload. |
+| Glama | category | Productivity / File Search / Privacy |
+| PulseMCP | one-liner | Local file search and file memory over your FileScoper index — offline, read-only, privacy counts for sensitive data, no cloud upload. |
+| mcp.directory | short description | Read-only MCP bridge for FileScoper: local file search, file memory, privacy summary. |
+| Official MCP Registry | description (from server.json) | Local read-only MCP bridge for FileScoper: search your on-device file index and inspect file memory and privacy counts. |
+| awesome-mcp-servers | blurb | FileScoper MCP — read-only local file search, file memory and privacy counts (PDF, DOCX; offline, no cloud upload). |
+
+## Submission checklist (all unchecked; requires approval)
+
+- [ ] npm publish `@filescoper/mcp@0.1.0`
+- [ ] Official MCP Registry `io.github.dqj1998/filescoper-mcp`
+- [ ] Glama listing
+- [ ] PulseMCP / mcp.directory / awesome-mcp-servers
+- [ ] Website `/mcp` page and `llms.txt`

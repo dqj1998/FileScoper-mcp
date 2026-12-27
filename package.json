@@ -1,0 +1,56 @@
+{
+  "name": "@filescoper/mcp",
+  "version": "0.1.0",
+  "description": "Local read-only MCP bridge for FileScoper: local file search, file memory and privacy counts over your on-device index.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "filescoper-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "examples"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "mcp",
+    "file search",
+    "local file search",
+    "offline",
+    "file memory",
+    "privacy",
+    "sensitive data",
+    "no cloud upload"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dqj1998/FileScoper-mcp.git"
+  },
+  "homepage": "https://filescoper.com/",
+  "bugs": {
+    "url": "https://github.com/dqj1998/FileScoper-mcp/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test test/run.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "^5.9.3"
+  },
+  "author": "amiPro LLC",
+  "mcpName": "io.github.dqj1998/filescoper-mcp"
+}
