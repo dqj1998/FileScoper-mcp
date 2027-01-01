@@ -8,7 +8,7 @@ Search your own files through your AI agent — **local file search, file memory
 
 **Tagline (≤ 160 chars):** Search local files and file memory from your AI agent — offline, read-only, no cloud upload.
 
-> Status: v0.1.1 — compatibility update for FileScoper 1.0.0 (database schema v5 and the Mac App Store container fallback). See `CHANGELOG.md` for release and publication notes. The desktop app is required.
+> Status: v0.1.1 — compatibility update for FileScoper 1.0.0 (database schema v5 and the Mac App Store container fallback). GitHub release v0.1.1 is published; npm publication is currently blocked by local npm registry authentication (needs owner login or Trusted Publishing). See `CHANGELOG.md`. The desktop app is required.
 
 ## Install
 

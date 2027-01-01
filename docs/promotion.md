@@ -6,7 +6,7 @@ registry entry that has not actually been created.
 
 ## Listing status
 
-- **npm (`@filescoper/mcp`)**: v0.1.1 package prepared (see README/CHANGELOG for publication status).
+- **npm (`@filescoper/mcp`)**: v0.1.1 publish attempted 2027-01-01 and blocked by npm auth (PUT 404); not yet on registry. GitHub release `v0.1.1` is live.
 - **Official MCP Registry (`io.github.dqj1998/filescoper-mcp`)**: `server.json` updated to 0.1.1.
 - **Glama**: `glama.json` prepared; listing status see marketing ledger.
 - **PulseMCP / mcp.directory / awesome-mcp-servers**: submit only after the npm package is reachable.

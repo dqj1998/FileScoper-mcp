@@ -19,6 +19,11 @@ All notable changes to this project are documented here. The format follows
 - Test fixture updated from schema v2 to schema v5 (including `daily_quota_usage` and
   whitelist regression cases).
 
+### Release status
+
+- GitHub release `v0.1.1` published (2027-01-01).
+- npm publish attempted 2027-01-01: blocked (registry `PUT` returned 404 / local npm auth invalid); retry after npm owner login or Trusted Publishing setup.
+
 ## [0.1.0] - 2026-12-27
 
 ### Added
