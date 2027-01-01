@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2027-01-01
+
+### Changed
+
+- Compatibility update for FileScoper 1.0.0 (desktop database schema v5):
+  - `search_files` and `get_privacy_summary` now honor `privacy_whitelist` entries
+    (`hit`, `file`, `dir`, `rule` scopes), legacy `is_dismissed`, and high-confidence LLM
+    overrides when deciding whether a file has active sensitive hits and when counting hits.
+  - macOS database discovery now falls back to the Mac App Store sandbox container path
+    (`~/Library/Containers/com.filescoper.app.mas/Data/Library/Application Support/com.filescoper.app.mas/filescoper.db`).
+- Test fixture updated from schema v2 to schema v5 (including `daily_quota_usage` and
+  whitelist regression cases).
+
 ## [0.1.0] - 2026-12-27
 
 ### Added

@@ -1,6 +1,6 @@
 {
   "name": "@filescoper/mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local read-only MCP bridge for FileScoper: local file search, file memory and privacy counts over your on-device index.",
   "type": "module",
   "license": "Apache-2.0",

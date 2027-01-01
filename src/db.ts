@@ -15,29 +15,51 @@ export const DB_FILE_NAME = "filescoper.db";
 export type Env = Record<string, string | undefined>;
 
 /**
- * Resolve the FileScoper data directory:
+ * Resolve FileScoper data directory candidates in priority order:
  * 1. `FILESCOPER_DATA_DIR` (explicit override, tests and advanced setups);
- * 2. macOS: `~/Library/Application Support/com.filescoper.app`;
+ * 2. macOS: `~/Library/Application Support/com.filescoper.app`, then the Mac App Store
+ *    sandbox container `~/Library/Containers/com.filescoper.app.mas/Data/Library/Application Support/com.filescoper.app.mas`;
  * 3. Windows: `%LOCALAPPDATA%\FileScoper\data`;
  * 4. other platforms: `~/.local/share/filescoper` (best-effort).
  */
-export function resolveDataDir(env: Env = process.env): string {
+export function resolveDataDirs(env: Env = process.env): string[] {
   const override = env.FILESCOPER_DATA_DIR?.trim();
-  if (override) return override;
+  if (override) return [override];
   const home = env.HOME?.trim() || env.USERPROFILE?.trim() || homedir();
   if (process.platform === "darwin") {
-    return join(home, "Library", "Application Support", "com.filescoper.app");
+    return [
+      join(home, "Library", "Application Support", "com.filescoper.app"),
+      join(
+        home,
+        "Library",
+        "Containers",
+        "com.filescoper.app.mas",
+        "Data",
+        "Library",
+        "Application Support",
+        "com.filescoper.app.mas",
+      ),
+    ];
   }
   if (process.platform === "win32") {
     const local = env.LOCALAPPDATA?.trim() || join(home, "AppData", "Local");
-    return join(local, "FileScoper", "data");
+    return [join(local, "FileScoper", "data")];
   }
   const xdg = env.XDG_DATA_HOME?.trim() || join(home, ".local", "share");
-  return join(xdg, "filescoper");
+  return [join(xdg, "filescoper")];
+}
+
+export function resolveDataDir(env: Env = process.env): string {
+  return resolveDataDirs(env)[0] ?? "";
+}
+
+export function resolveDbPaths(env: Env = process.env): string[] {
+  return resolveDataDirs(env).map((dir) => join(dir, DB_FILE_NAME));
 }
 
 export function resolveDbPath(env: Env = process.env): string {
-  return join(resolveDataDir(env), DB_FILE_NAME);
+  const paths = resolveDbPaths(env);
+  return paths.find((candidate) => existsSync(candidate)) ?? paths[0] ?? DB_FILE_NAME;
 }
 
 export const MISSING_DB_MESSAGE = `FileScoper's local database was not found on this machine.

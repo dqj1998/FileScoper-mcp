@@ -223,11 +223,107 @@ function buildSnippet(text: string, query: string): string | null {
   return `${prefix}${body}${suffix}`.slice(0, max + 4);
 }
 
-function hasActiveSensitiveHits(db: DatabaseSync, fileId: number): boolean {
-  const row = db
-    .prepare("SELECT 1 AS found FROM sensitive_hits WHERE file_id = ? AND is_dismissed = 0 LIMIT 1")
-    .get(fileId) as { found?: number } | undefined;
-  return row?.found === 1;
+interface WhitelistRow {
+  id: number;
+  scope: string;
+  ref: string;
+  rule_id: string | null;
+}
+
+interface HitCandidate {
+  id: number;
+  file_id: number;
+  rule_id: string;
+  category: string;
+  confidence: number;
+  source: string;
+  start_offset: number | null;
+  end_offset: number | null;
+  is_dismissed: number;
+}
+
+function loadWhitelists(db: DatabaseSync): WhitelistRow[] {
+  try {
+    return db
+      .prepare("SELECT id, scope, ref, rule_id FROM privacy_whitelist ORDER BY id")
+      .all() as unknown as WhitelistRow[];
+  } catch {
+    // Older or partially initialized databases may not have the whitelist table yet.
+    return [];
+  }
+}
+
+/** Mirror the desktop app's path normalization (slashes, NFC, case-insensitive on macOS/Windows). */
+function normalizePathForCompare(raw: string): string {
+  let value = raw.trim().replace(/\\/g, "/").replace(/\/{2,}/g, "/");
+  const drive = /^[A-Za-z]:\//.test(value);
+  if (drive) value = `${value.slice(0, 2).toUpperCase()}${value.slice(2)}`;
+  const nfc = typeof value.normalize === "function" ? value.normalize("NFC") : value;
+  return process.platform === "darwin" || process.platform === "win32" ? nfc.toLowerCase() : nfc;
+}
+
+function hitIsWhitelisted(filePath: string, hit: HitCandidate, whitelists: WhitelistRow[]): boolean {
+  const fileNorm = normalizePathForCompare(filePath);
+  for (const entry of whitelists) {
+    const ruleId = entry.rule_id ?? "";
+    if (ruleId && ruleId !== hit.rule_id && entry.scope !== "rule") continue;
+    if (entry.scope === "dir") {
+      const dir = normalizePathForCompare(entry.ref).replace(/\/+$/, "");
+      if (fileNorm === dir || fileNorm.startsWith(`${dir}/`)) return true;
+    } else if (entry.scope === "file") {
+      if (fileNorm === normalizePathForCompare(entry.ref)) return true;
+    } else if (entry.scope === "rule") {
+      if (entry.ref === hit.rule_id || entry.rule_id === hit.rule_id) return true;
+    } else if (entry.scope === "hit" && entry.ref === String(hit.id)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Effective sensitive hits for one file, mirroring the desktop app's scorer semantics:
+ * legacy dismissals (`is_dismissed=1`), schema v5 `privacy_whitelist` entries and
+ * high-confidence LLM overrides are excluded.
+ */
+function effectiveHitsForFile(
+  db: DatabaseSync,
+  fileId: number,
+  filePath: string,
+  whitelists: WhitelistRow[],
+): HitCandidate[] {
+  const rows = db
+    .prepare(
+      "SELECT id, file_id, rule_id, category, confidence, source, start_offset, end_offset, is_dismissed FROM sensitive_hits WHERE file_id = ? ORDER BY id",
+    )
+    .all(fileId) as unknown as HitCandidate[];
+  return rows.filter((hit) => {
+    if (hit.is_dismissed) return false;
+    if (hitIsWhitelisted(filePath, hit, whitelists)) return false;
+    if (
+      hit.source === "rule" &&
+      rows.some(
+        (other) =>
+          other.source === "llm" &&
+          other.confidence >= 0.8 &&
+          other.rule_id === hit.rule_id &&
+          other.start_offset === hit.start_offset &&
+          other.end_offset === hit.end_offset,
+      )
+    ) {
+      return false;
+    }
+    return true;
+  });
+}
+
+function hasActiveSensitiveHits(
+  db: DatabaseSync,
+  fileId: number,
+  filePath: string,
+  whitelists: WhitelistRow[],
+): boolean {
+  return effectiveHitsForFile(db, fileId, filePath, whitelists).length > 0;
 }
 
 function findMatchingChunk(db: DatabaseSync, fileId: number, query: string): string | null {
@@ -297,10 +393,12 @@ export function searchFiles(args: SearchFilesArgs, env: Env = process.env): Call
         f.path ASC, f.id ASC
       LIMIT ?`;
     const rows = db.prepare(sql).all(...params, pattern, pattern, pattern, limit) as unknown as SearchRow[];
+    const whitelists = loadWhitelists(db);
 
     const results = rows.map((row) => {
       const risk = normalizeRiskLevel(row.risk_level);
-      const sensitive = risk === "red" || risk === "yellow" || hasActiveSensitiveHits(db, row.id);
+      const sensitive =
+        risk === "red" || risk === "yellow" || hasActiveSensitiveHits(db, row.id, row.path, whitelists);
       let snippet: string | null = null;
       if (!sensitive) {
         const chunk = findMatchingChunk(db, row.id, query);
@@ -467,20 +565,53 @@ export function getPrivacySummary(args: PrivacySummaryArgs, env: Env = process.e
 
     const hitRows = db
       .prepare(
-        `SELECT h.category AS category, h.rule_id AS rule_id, COUNT(*) AS n
+        `SELECT h.id, h.file_id, h.rule_id, h.category, h.confidence, h.source, h.start_offset, h.end_offset, h.is_dismissed, f.path AS file_path
          FROM sensitive_hits h JOIN files f ON f.id = h.file_id
-         WHERE h.is_dismissed = 0${rootFilter}
-         GROUP BY h.category, h.rule_id ORDER BY h.category ASC, h.rule_id ASC`,
+         WHERE 1 = 1${rootFilter}
+         ORDER BY h.id ASC`,
       )
-      .all(...rootParams) as Array<{ category: string; rule_id: string; n: number }>;
+      .all(...rootParams) as unknown as Array<HitCandidate & { file_path: string }>;
+    const whitelists = loadWhitelists(db);
+    const hitsByFile = new Map<string, Array<HitCandidate & { file_path: string }>>();
+    for (const hit of hitRows) {
+      const key = `${hit.file_id}\u0000${hit.file_path}`;
+      const list = hitsByFile.get(key) ?? [];
+      list.push(hit);
+      hitsByFile.set(key, list);
+    }
     const hitsByCategory: Record<string, number> = {};
     const hitsByRule: Record<string, number> = {};
     let totalHits = 0;
-    for (const row of hitRows) {
-      totalHits += row.n;
-      hitsByCategory[row.category] = (hitsByCategory[row.category] ?? 0) + row.n;
-      hitsByRule[row.rule_id] = (hitsByRule[row.rule_id] ?? 0) + row.n;
+    for (const fileHits of hitsByFile.values()) {
+      const filePath = fileHits[0]?.file_path ?? "";
+      const effective = fileHits.filter((hit) => {
+        if (hit.is_dismissed) return false;
+        if (hitIsWhitelisted(filePath, hit, whitelists)) return false;
+        if (
+          hit.source === "rule" &&
+          fileHits.some(
+            (other) =>
+              other.source === "llm" &&
+              other.confidence >= 0.8 &&
+              other.rule_id === hit.rule_id &&
+              other.start_offset === hit.start_offset &&
+              other.end_offset === hit.end_offset,
+          )
+        ) {
+          return false;
+        }
+        return true;
+      });
+      for (const hit of effective) {
+        totalHits += 1;
+        hitsByCategory[hit.category] = (hitsByCategory[hit.category] ?? 0) + 1;
+        hitsByRule[hit.rule_id] = (hitsByRule[hit.rule_id] ?? 0) + 1;
+      }
     }
+    const sortedCategories = Object.fromEntries(
+      Object.entries(hitsByCategory).sort(([a], [b]) => a.localeCompare(b)),
+    );
+    const sortedRules = Object.fromEntries(Object.entries(hitsByRule).sort(([a], [b]) => a.localeCompare(b)));
 
     return textResult({
       notice: UNTRUSTED_NOTICE,
@@ -495,8 +626,8 @@ export function getPrivacySummary(args: PrivacySummaryArgs, env: Env = process.e
       deleted_files: deletedFiles,
       risk_levels: riskLevels,
       total_sensitive_hits: totalHits,
-      hits_by_category: hitsByCategory,
-      hits_by_rule: hitsByRule,
+      hits_by_category: sortedCategories,
+      hits_by_rule: sortedRules,
     });
   });
 }

@@ -3,6 +3,8 @@ import test from "node:test";
 import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { resolveDataDirs } from "../dist/db.js";
+
 import { ROOT } from "./helpers.mjs";
 
 const HARD_KEYWORDS = [
@@ -16,10 +18,10 @@ const HARD_KEYWORDS = [
   "DOCX",
 ];
 
-test("package metadata matches the v0.1 contract and stays unpublished", async () => {
+test("package metadata matches the v0.1.1 contract", async () => {
   const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
   assert.equal(pkg.name, "@filescoper/mcp");
-  assert.equal(pkg.version, "0.1.0");
+  assert.equal(pkg.version, "0.1.1");
   assert.equal(pkg.type, "module");
   assert.equal(pkg.license, "Apache-2.0");
   assert.deepEqual(pkg.bin, { "filescoper-mcp": "dist/index.js" });
@@ -36,12 +38,12 @@ test("server.json and glama.json follow the registry shapes", async () => {
   const server = JSON.parse(await readFile(join(ROOT, "server.json"), "utf8"));
   assert.equal(server.name, "io.github.dqj1998/filescoper-mcp");
   assert.equal(server.title, "FileScoper");
-  assert.equal(server.version, "0.1.0");
+  assert.equal(server.version, "0.1.1");
   assert.equal(server.repository.url, "https://github.com/dqj1998/FileScoper-mcp");
   assert.equal(server.repository.source, "github");
   assert.equal(server.packages[0].registryType, "npm");
   assert.equal(server.packages[0].identifier, "@filescoper/mcp");
-  assert.equal(server.packages[0].version, "0.1.0");
+  assert.equal(server.packages[0].version, "0.1.1");
   assert.equal(server.packages[0].transport.type, "stdio");
   const glama = JSON.parse(await readFile(join(ROOT, "glama.json"), "utf8"));
   assert.deepEqual(glama.maintainers, ["dqj1998"]);
@@ -74,13 +76,21 @@ test("README first screen, privacy / pricing wording and client configs", async 
   assert.ok(!readme.includes("npm badge"), "no badge placeholders");
 });
 
-test("required docs and examples exist with draft status", async () => {
+test("macOS data directory discovery includes the Mac App Store container fallback", () => {
+  const dirs = resolveDataDirs({ HOME: "/Users/me" });
+  assert.deepEqual(dirs, [
+    "/Users/me/Library/Application Support/com.filescoper.app",
+    "/Users/me/Library/Containers/com.filescoper.app.mas/Data/Library/Application Support/com.filescoper.app.mas",
+  ]);
+});
+
+test("required docs and examples exist with release status", async () => {
   for (const file of ["SECURITY.md", "CHANGELOG.md", "docs/promotion.md", "examples/01-local-file-search.md"]) {
     await access(join(ROOT, file));
   }
   const promotion = await readFile(join(ROOT, "docs/promotion.md"), "utf8");
-  assert.match(promotion, /draft/i);
-  assert.match(promotion, /not published/i);
+  assert.match(promotion, /v0\.1\.1/);
+  assert.match(promotion, /FileScoper 1\.0\.0/);
   const examples = await readFile(join(ROOT, "examples/01-local-file-search.md"), "utf8");
   assert.match(examples, /search_files/);
   const privacyExample = await readFile(join(ROOT, "examples/02-privacy-review.md"), "utf8");

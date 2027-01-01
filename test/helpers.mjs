@@ -7,7 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 
 export const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
-/** Subset-complete copy of the FileScoper desktop schema (v2), for test fixtures only. */
+/** Subset-complete copy of the FileScoper desktop schema (v5), for test fixtures only. */
 const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS watched_roots (
@@ -88,7 +88,13 @@ CREATE TABLE IF NOT EXISTS sensitive_hits (
   created_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS privacy_whitelist (
-  id INTEGER PRIMARY KEY, scope TEXT NOT NULL, ref TEXT NOT NULL, rule_id TEXT, reason TEXT, created_at INTEGER NOT NULL
+  id INTEGER PRIMARY KEY,
+  scope TEXT NOT NULL,
+  ref TEXT NOT NULL,
+  rule_id TEXT,
+  reason TEXT,
+  created_at INTEGER NOT NULL,
+  UNIQUE(scope, ref, rule_id)
 );
 CREATE TABLE IF NOT EXISTS translation_cache (
   id INTEGER PRIMARY KEY, source_hash TEXT NOT NULL, target_lang TEXT NOT NULL, source_lang TEXT,
@@ -107,6 +113,13 @@ CREATE TABLE IF NOT EXISTS model_registry (
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value_json TEXT NOT NULL, updated_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS audit_log (
   id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, action TEXT NOT NULL, file_id INTEGER, detail_json TEXT, actor TEXT NOT NULL DEFAULT 'local'
+);
+CREATE TABLE IF NOT EXISTS daily_quota_usage (
+  day_key TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  used INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (day_key, kind)
 );
 `;
 
@@ -172,7 +185,7 @@ export async function makeFixture() {
   const dbPath = join(dir, "filescoper.db");
   const db = new DatabaseSync(dbPath);
   db.exec(SCHEMA_SQL);
-  db.exec("INSERT INTO schema_meta(key, value) VALUES('schema_version', '2')");
+  db.exec("INSERT INTO schema_meta(key, value) VALUES('schema_version', '5')");
   db.prepare("INSERT INTO watched_roots (id, path, enabled, added_at, last_scan_at) VALUES (?, ?, ?, ?, ?)").run(
     1,
     "/Users/test/Documents",
@@ -249,6 +262,25 @@ export async function makeFixture() {
     masked_preview: "138****8000",
     is_dismissed: 1,
   });
+  // Schema v5 migrates dismissed hits into privacy_whitelist (`scope='hit'`). A new
+  // whitelisted hit on the otherwise-green file 1 must not hide its snippet or add to
+  // privacy summary counts.
+  insertHit(db, {
+    id: 5,
+    file_id: 1,
+    chunk_id: 1,
+    rule_id: "phone_cn",
+    category: "contact",
+    severity: "medium",
+    start_offset: 5,
+    end_offset: 16,
+    masked_preview: "138****8000",
+  });
+  const insertWhitelist = db.prepare(
+    "INSERT INTO privacy_whitelist (scope, ref, rule_id, reason, created_at) VALUES (?, ?, ?, ?, ?)",
+  );
+  insertWhitelist.run("hit", "4", "email_addr", '{"source":"hit","category":"contact","preview":"t***@example.com"}', 1700000000000);
+  insertWhitelist.run("file", "/Users/test/Documents/Quarterly Report.pdf", null, '{"source":"file"}', 1700000000000);
 
   insertFile(db, {
     id: 3,
@@ -278,6 +310,18 @@ export async function makeFixture() {
     start_offset: 20,
     end_offset: 31,
     masked_preview: "138****8000",
+  });
+
+  insertHit(db, {
+    id: 4,
+    file_id: 3,
+    chunk_id: 3,
+    rule_id: "email_addr",
+    category: "contact",
+    severity: "medium",
+    start_offset: 32,
+    end_offset: 48,
+    masked_preview: "t***@example.com",
   });
 
   insertFile(db, {

@@ -1,17 +1,16 @@
 # Listing and promotion copy (draft)
 
-Status (2026-12-27): **draft, not published.** This file prepares listing copy for a future
-marketing/release event. Nothing here has been submitted to npm, the Official MCP Registry, Glama,
-PulseMCP, awesome-mcp-servers, mcp.directory or any other directory. Publishing requires explicit
-user/release approval.
+Status (2027-01-01): **v0.1.1** — compatibility update for FileScoper 1.0.0. Publication and
+directory submission status is recorded in README.md and CHANGELOG.md; never claim a listing or
+registry entry that has not actually been created.
 
 ## Listing status
 
-- **npm (`@filescoper/mcp`)**: not published (v0.1.0 source only).
-- **Official MCP Registry (`io.github.dqj1998/filescoper-mcp`)**: not submitted (`server.json` prepared).
-- **Glama**: not submitted (`glama.json` prepared).
-- **PulseMCP / mcp.directory / awesome-mcp-servers**: not submitted.
-- **Website `/mcp` page / llms.txt**: not updated (separate marketing event).
+- **npm (`@filescoper/mcp`)**: v0.1.1 package prepared (see README/CHANGELOG for publication status).
+- **Official MCP Registry (`io.github.dqj1998/filescoper-mcp`)**: `server.json` updated to 0.1.1.
+- **Glama**: `glama.json` prepared; listing status see marketing ledger.
+- **PulseMCP / mcp.directory / awesome-mcp-servers**: submit only after the npm package is reachable.
+- **Website `/mcp` page / llms.txt**: updated through the FileScoper marketing events.
 
 ## Canonical keywords
 
@@ -54,7 +53,7 @@ Use exactly these in directory descriptions and the README first screen:
 > outside mainland China (overseas, Hong Kong, Macao and Taiwan); mainland China does not sell the
 > paid edition and has no RMB price. Prices follow the live official website. FileScoper is local
 > and offline, keeps originals read-only, exports redacted copies only, and avoids absolute claims.
-> v0.1 exposes 4 read-only tools and does not include export, reveal, write or Pro-only features.
+> v0.1.x exposes 4 read-only tools and does not include export, reveal, write or Pro-only features.
 
 ## Directory blurbs (draft, do not submit yet)
 
@@ -70,7 +69,7 @@ Use exactly these in directory descriptions and the README first screen:
 
 ## Submission checklist (all unchecked; requires approval)
 
-- [ ] npm publish `@filescoper/mcp@0.1.0`
+- [ ] npm publish `@filescoper/mcp@0.1.1`
 - [ ] Official MCP Registry `io.github.dqj1998/filescoper-mcp`
 - [ ] Glama listing
 - [ ] PulseMCP / mcp.directory / awesome-mcp-servers

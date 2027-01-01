@@ -8,7 +8,7 @@ Search your own files through your AI agent — **local file search, file memory
 
 **Tagline (≤ 160 chars):** Search local files and file memory from your AI agent — offline, read-only, no cloud upload.
 
-> Status: v0.1.0 source release in this repository; npm publication is pending release approval. The desktop app is required.
+> Status: v0.1.1 — compatibility update for FileScoper 1.0.0 (database schema v5 and the Mac App Store container fallback). See `CHANGELOG.md` for release and publication notes. The desktop app is required.
 
 ## Install
 
@@ -21,9 +21,10 @@ The FileScoper desktop app must be installed and must have indexed at least one 
 - Download: https://filescoper.com/en/download.html
 - Data directory discovery:
   1. `FILESCOPER_DATA_DIR` (explicit override for tests and advanced setups);
-  2. macOS: `~/Library/Application Support/com.filescoper.app/filescoper.db`;
-  3. Windows: `%LOCALAPPDATA%\FileScoper\data\filescoper.db`;
-  4. other platforms: `~/.local/share/filescoper/filescoper.db` (best-effort).
+  2. macOS direct download: `~/Library/Application Support/com.filescoper.app/filescoper.db`;
+  3. macOS Mac App Store sandbox fallback: `~/Library/Containers/com.filescoper.app.mas/Data/Library/Application Support/com.filescoper.app.mas/filescoper.db`;
+  4. Windows: `%LOCALAPPDATA%\FileScoper\data\filescoper.db`;
+  5. other platforms: `~/.local/share/filescoper/filescoper.db` (best-effort).
 
 ### Claude Desktop
 
@@ -103,7 +104,7 @@ All 4 tools are annotated read-only, make no network requests and never write to
 ## Desktop app required and limitations
 
 - The FileScoper desktop app creates and maintains `filescoper.db`. This package does not modify the app, its database or your files.
-- v0.1 is read-only: 4 tools only. It does not include redacted export, sensitive hit locations/page/line anchors, masked previews or reveal, audit export, full-document translation, LLM summaries, whitelist/settings changes or index writes.
+- v0.1.x is read-only: 4 tools only. It does not include redacted export, sensitive hit locations/page/line anchors, masked previews or reveal, audit export, full-document translation, LLM summaries, whitelist/settings changes or index writes.
 - Output is a conservative read-only subset even if the desktop app is licensed as Pro: the MCP v0.1 bridge always hides sensitive originals, masked previews, offsets, anchors and locations, while the desktop app's Free v2 plan shows hit locations/masked previews/reveal and allows a limited daily quota.
 - If the database is missing, tools return an install link and next steps with `isError: false`. If the database is locked, busy or damaged, tools return an actionable error without a stack trace.
 - No Chrome, browser, GUI or background service is used; the server speaks stdio only.
@@ -113,13 +114,13 @@ All 4 tools are annotated read-only, make no network requests and never write to
 - **Local and offline:** all queries run against the local SQLite database with `node:sqlite` in read-only mode; the server makes no outbound network requests.
 - **No cloud upload:** file content, paths and summaries are never sent anywhere.
 - **No telemetry or account:** the bridge has no analytics, crash reporting or sign-in.
-- **Sensitive data stays hidden:** search snippets are suppressed for red/yellow risk files and files with active sensitive hits; sensitive hit originals, masked previews, offsets and anchors are never returned. The privacy summary returns counts only.
+- **Sensitive data stays hidden:** search snippets are suppressed for red/yellow risk files and files with active sensitive hits; sensitive hit originals, masked previews, offsets and anchors are never returned. Hits dismissed or whitelisted in the desktop app (`privacy_whitelist` scopes hit/file/dir/rule in schema v5) are excluded from snippet hiding and privacy counts, matching FileScoper 1.0.0. The privacy summary returns counts only.
 - **Originals are read-only:** FileScoper never modifies source files; redacted exports in the desktop app write new copies only.
 
 ## Free, Pro and regional availability
 
 - **Free (v2):** up to 2 watched folders, unlimited indexed files (no 1,000-file cap), 30-day file history, risk lights and counts, sensitive hit locations/masked previews/reveal, unlimited single-sentence translation, 2 full-text/batch translation documents per day and 2 redacted copy exports per day.
-- **MCP v0.1:** still conservatively hides sensitive originals, masked previews, offsets, anchors and locations; it does not inherit the desktop Free v2 sensitive-location display.
+- **MCP v0.1.x:** still conservatively hides sensitive originals, masked previews, offsets, anchors and locations; it does not inherit the desktop Free v2 sensitive-location display.
 - **Pro Lifetime:** $79 one-time purchase: unlimited folders, unlimited history, unlimited translation and redacted exports, plus audit log export. **Pro Annual:** $39, reserved and not on sale.
 - Free and paid editions are offered only outside mainland China (overseas, Hong Kong, Macao and Taiwan). Mainland China does not sell the paid edition and has no RMB price.
 - Prices follow the live page on the official website (https://filescoper.com/).
